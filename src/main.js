@@ -78,8 +78,10 @@ if (!app.requestSingleInstanceLock()) {
     ses.setPermissionCheckHandler((_contents, permission, origin) => mayUse(permission, origin));
 
     ses.on('will-download', (_event, item, contents) => {
+      // The filename comes from the server (e.g. Content-Disposition); strip any
+      // path components so it cannot suggest saving outside the downloads folder.
       item.setSaveDialogOptions({
-        defaultPath: path.join(app.getPath('downloads'), item.getFilename()),
+        defaultPath: path.join(app.getPath('downloads'), path.basename(item.getFilename())),
       });
       // A download opened as a new tab would otherwise leave an empty tab behind.
       const tab = tabs.find((t) => t.contents === contents);
