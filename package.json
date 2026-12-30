@@ -1,0 +1,74 @@
+{
+  "name": "docmost-desktop",
+  "productName": "Docmost Desktop",
+  "version": "1.0.0",
+  "description": "Unofficial Linux desktop client for self-hosted Docmost",
+  "homepage": "https://docmost.com",
+  "author": "Docmost Desktop <noreply@localhost>",
+  "license": "MIT",
+  "private": true,
+  "main": "src/main.js",
+  "desktopName": "docmost-desktop.desktop",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "electron-builder --linux --x64"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "docmost-desktop",
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "electronLanguages": [
+      "en-US",
+      "de"
+    ],
+    "protocols": [
+      {
+        "name": "Docmost link",
+        "schemes": [
+          "docmost"
+        ]
+      }
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true
+    },
+    "linux": {
+      "target": [
+        "rpm",
+        "AppImage"
+      ],
+      "executableName": "docmost-desktop",
+      "category": "Office",
+      "icon": "build/icon.png",
+      "synopsis": "Desktop client for self-hosted Docmost",
+      "desktop": {
+        "entry": {
+          "Name": "Docmost",
+          "StartupWMClass": "docmost-desktop",
+          "Actions": "search;",
+          "Keywords": "wiki;notes;documentation;"
+        },
+        "desktopActions": {
+          "search": {
+            "Name": "Find a Page",
+            "Exec": "docmost-desktop --search"
+          }
+        }
+      }
+    },
+    "publish": null,
+    "artifactName": "${name}-${version}.${arch}.${ext}"
+  }
+}

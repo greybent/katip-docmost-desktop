@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+<title>Docmost</title>
+<link rel="stylesheet" href="shell.css">
+</head>
+<body>
+<div class="bar-back"></div>
+<header class="bar">
+  <button class="icon" id="back" title="Back (Alt+Left)" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="icon" id="forward" title="Forward (Alt+Right)" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="icon" id="reload" title="Reload (Ctrl+R)" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4.5h-4.5"/></svg></button>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Open pages"></div>
+  <button class="icon" id="newTab" title="New tab (Ctrl+T)" aria-label="New tab"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <div class="spacer"></div>
+  <button class="icon" id="find" title="Find a page (Ctrl+P)" aria-label="Find a page"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+  <button class="icon" id="menu" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+</header>
+
+<main class="screen" id="setup" hidden>
+  <form class="panel" id="setupForm">
+    <h1>Connect to your Docmost server</h1>
+    <p>Enter the address you use in the browser. You sign in on the next screen, the same way as on the web.</p>
+    <label class="name" for="address">Server address</label>
+    <div class="row">
+      <input type="text" id="address" placeholder="wiki.example.com" autocomplete="off" spellcheck="false" inputmode="url">
+      <button class="button primary" id="connect">Connect</button>
+      <button class="button" type="button" id="setupCancel" hidden>Cancel</button>
+    </div>
+    <div class="result" id="result" role="status" hidden></div>
+  </form>
+</main>
+
+<main class="screen" id="error" hidden>
+  <div class="panel">
+    <h1 id="errorTitle"></h1>
+    <p id="errorText"></p>
+    <p class="mono" id="errorCode"></p>
+    <div class="row">
+      <button class="button primary" id="retry">Try again</button>
+      <button class="button" id="errorServer">Check server address</button>
+    </div>
+  </div>
+</main>
+
+<main class="screen" id="settings" hidden>
+  <div class="panel">
+    <h1>Settings</h1>
+    <div class="option">
+      <div><strong id="serverName"></strong><p id="serverAddress"></p></div>
+      <button class="button" id="changeServer">Change</button>
+    </div>
+    <label class="option">
+      <div><strong>Desktop notifications</strong><p>Mentions, comments and page updates, checked once a minute while the window is not focused.</p></div>
+      <input type="checkbox" data-setting="notifications">
+    </label>
+    <label class="option">
+      <div><strong>Keep running when the window is closed</strong><p>Notifications keep arriving. Open the app again from the launcher, or quit it with Ctrl+Q.</p></div>
+      <input type="checkbox" data-setting="background">
+    </label>
+    <label class="option">
+      <div><strong>Spell checking</strong><p>System language, German and English. Dictionaries are downloaded once from a Google server.</p></div>
+      <input type="checkbox" data-setting="spellcheck">
+    </label>
+    <div class="option">
+      <div><strong>Sign out and clear local data</strong><p>Removes the login, cache and offline copies from this computer.</p></div>
+      <button class="button" id="signOut">Sign out</button>
+    </div>
+    <div class="row foot"><button class="button primary" id="settingsDone">Done</button></div>
+    <p class="foot" id="version"></p>
+  </div>
+</main>
+<script src="shell.js"></script>
+</body>
+</html>

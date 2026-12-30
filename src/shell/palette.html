@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+<title>Find a page</title>
+<link rel="stylesheet" href="shell.css">
+</head>
+<body class="palette">
+<div class="scrim" id="scrim">
+  <div class="finder" role="dialog" aria-label="Find a page">
+    <input id="query" placeholder="Find a page" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="results">
+    <ul id="results" role="listbox"></ul>
+    <p class="note" id="note" role="status" hidden></p>
+  </div>
+</div>
+<script src="palette.js"></script>
+</body>
+</html>
