@@ -50,7 +50,9 @@ class Notifier {
       return;
     }
     const fresh = this.seen ? items.filter((n) => !n.readAt && !this.seen.has(n.id)) : [];
-    this.seen = new Set([...(this.seen || []), ...items.map((n) => n.id)]);
+    // Only the ids in this poll's window matter for next time; keeping every id
+    // ever seen would grow without bound over a long-running background session.
+    this.seen = new Set(items.map((n) => n.id));
     if (!fresh.length || this.isFocused()) return;
     if (fresh.length > 3) {
       this.show('Docmost', `${fresh.length} new notifications`, `${this.getServer()}/home`);

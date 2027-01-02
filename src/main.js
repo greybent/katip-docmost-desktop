@@ -1,4 +1,5 @@
 'use strict';
+const fs = require('node:fs');
 const path = require('node:path');
 const {
   app, BrowserWindow, Menu, Tray, WebContentsView, clipboard, dialog, ipcMain,
@@ -13,6 +14,7 @@ const {
 } = require('./links');
 
 const BAR_HEIGHT = 46;
+const FIND_HEIGHT = 40;
 const ICON = path.join(__dirname, '..', 'build', 'icon.png');
 const COLORS = {
   light: { bar: '#eceff1', page: '#ffffff', symbol: '#37474f' },
@@ -37,6 +39,7 @@ if (!app.requestSingleInstanceLock()) {
   let view = 'page'; // what the area under the tab bar shows: page | setup | settings
   let scheme = nativeTheme.shouldUseDarkColors ? 'dark' : 'light';
   let fullscreenTab = null;
+  let findOpen = false;
   const sessionRejected = new Set(); // hosts whose refusal the live session has cached
   const rejected = new Map(); // hostname -> details of the last refused certificate
 
@@ -188,6 +191,7 @@ if (!app.requestSingleInstanceLock()) {
     contents.on('did-navigate', (_event, url) => {
       update({ url, error: null, committed: true });
       contents.setZoomLevel(config.get('zoom'));
+      if (tab === activeTab()) closeFind();
     });
     contents.on('did-navigate-in-page', (_event, url, isMainFrame) => {
       if (isMainFrame) update({ url });
@@ -222,6 +226,9 @@ if (!app.requestSingleInstanceLock()) {
       layout();
     });
     contents.on('context-menu', (_event, params) => contextMenu(tab, params));
+    contents.on('found-in-page', (_event, result) => {
+      if (findOpen && tab === activeTab()) window.webContents.send('find-result', result);
+    });
 
     function update(patch) {
       Object.assign(tab, patch);
@@ -232,6 +239,7 @@ if (!app.requestSingleInstanceLock()) {
   function activateTab(id) {
     const tab = tabs.find((t) => t.id === id);
     if (!tab) return;
+    closeFind();
     activeId = id;
     view = 'page';
     if (tab.pending) loadTab(tab);
@@ -420,7 +428,7 @@ if (!app.requestSingleInstanceLock()) {
     for (const tab of tabs) {
       const visible = tab === current && view === 'page' && !tab.error;
       if (visible) {
-        const top = fullscreenTab === tab ? 0 : BAR_HEIGHT;
+        const top = fullscreenTab === tab ? 0 : BAR_HEIGHT + (findOpen ? FIND_HEIGHT : 0);
         tab.view.setBounds({ x: 0, y: top, width, height: Math.max(0, height - top) });
       }
       tab.view.setVisible(visible);
@@ -479,9 +487,43 @@ if (!app.requestSingleInstanceLock()) {
   }
 
   function setView(next) {
+    if (next !== 'page') closeFind();
     view = next;
     changed();
     if (next !== 'page') window.webContents.focus();
+  }
+
+  function openFind() {
+    if (!activeTab() || view !== 'page' || findOpen) return;
+    findOpen = true;
+    layout();
+    window.webContents.send('find-open');
+  }
+
+  function closeFind() {
+    if (!findOpen) return;
+    findOpen = false;
+    activeTab()?.contents.stopFindInPage('clearSelection');
+    layout();
+    window.webContents.send('find-close');
+  }
+
+  /** Writes the active page to a PDF the user picks a location for. */
+  async function savePdf() {
+    const tab = activeTab();
+    if (!tab) return;
+    const name = String(tab.title || 'page').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').trim().slice(0, 150) || 'page';
+    const { canceled, filePath } = await dialog.showSaveDialog(window, {
+      defaultPath: path.join(app.getPath('downloads'), `${name}.pdf`),
+      filters: [{ name: 'PDF', extensions: ['pdf'] }],
+    });
+    if (canceled || !filePath) return;
+    try {
+      fs.writeFileSync(filePath, await tab.contents.printToPDF({}));
+      new Notification({ title: 'Saved as PDF', body: path.basename(filePath) }).show();
+    } catch (error) {
+      dialog.showErrorBox('Could not save PDF', error.message);
+    }
   }
 
   function togglePalette(open = !palette.getVisible()) {
@@ -531,10 +573,12 @@ if (!app.requestSingleInstanceLock()) {
       { label: 'New tab', accelerator: 'Ctrl+T', click: () => server() && createTab(`${server()}/home`) },
       { label: 'Close tab', accelerator: 'Ctrl+W', click: () => activeTab() && closeTab(activeId) },
       { label: 'Find a page…', accelerator: 'Ctrl+P', click: () => togglePalette() },
+      { label: 'Find in page…', accelerator: 'Ctrl+F', click: () => openFind() },
       { type: 'separator' },
       { label: 'Copy page link', accelerator: 'Ctrl+Shift+C', click: () => activeTab() && clipboard.writeText(activeTab().url) },
       { label: 'Open page in browser', click: () => activeTab() && shell.openExternal(activeTab().url) },
       { label: 'Print…', accelerator: 'Ctrl+Shift+P', click: () => activeTab()?.contents.print() },
+      { label: 'Save page as PDF…', accelerator: 'Ctrl+Shift+S', click: () => savePdf() },
       { type: 'separator' },
       { label: 'Zoom in', accelerator: 'Ctrl+Plus', click: () => setZoom(config.get('zoom') + 0.5) },
       { label: 'Zoom in', accelerator: 'Ctrl+=', visible: false, acceleratorWorksWhenHidden: true, click: () => setZoom(config.get('zoom') + 0.5) },
@@ -667,6 +711,14 @@ if (!app.requestSingleInstanceLock()) {
     reload: () => (activeTab()?.loading ? activeTab().contents.stop() : reload()),
     home: () => { if (activeTab()) loadTab(activeTab(), `${server()}/home`); },
     menu: (x, y) => { Menu.getApplicationMenu().popup({ window, x: Math.round(x), y: Math.round(y) }); },
+    find: (query, opts = {}) => {
+      if (!findOpen) return;
+      const tab = activeTab();
+      if (!tab) return;
+      if (!query) tab.contents.stopFindInPage('clearSelection');
+      else tab.contents.findInPage(query, { forward: opts.forward !== false, findNext: Boolean(opts.findNext), matchCase: false });
+    },
+    findClose: () => closeFind(),
     view: (next) => {
       if (['page', 'setup', 'settings'].includes(next)) setView(next === 'page' && !server() ? 'setup' : next);
     },

@@ -197,6 +197,38 @@ function showCertificate(address, { hostname, certificate }) {
     details, button('Trust this certificate', () => busy(() => call('trust', address))));
 }
 
+// ----------------------------------------------------------------- find bar
+
+function doFind(forward, findNext) {
+  const query = $('findInput').value;
+  if (!query) $('findCount').textContent = '';
+  call('find', query, { forward, findNext });
+}
+
+$('findInput').addEventListener('input', () => doFind(true, false));
+$('findInput').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    doFind(!event.shiftKey, true);
+  } else if (event.key === 'Escape') {
+    event.preventDefault();
+    call('findClose');
+  }
+});
+$('findPrev').addEventListener('click', () => doFind(false, true));
+$('findNext').addEventListener('click', () => doFind(true, true));
+$('findCloseBtn').addEventListener('click', () => call('findClose'));
+window.desktop.on('find-open', () => {
+  $('findbar').hidden = false;
+  $('findInput').value = '';
+  $('findCount').textContent = '';
+  $('findInput').focus();
+});
+window.desktop.on('find-close', () => { $('findbar').hidden = true; });
+window.desktop.on('find-result', (result) => {
+  $('findCount').textContent = result.matches ? `${result.activeMatchOrdinal}/${result.matches}` : 'No results';
+});
+
 // -------------------------------------------------------------------- events
 
 $('setupForm').addEventListener('submit', submitAddress);

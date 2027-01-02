@@ -19,6 +19,14 @@
   <button class="icon" id="menu" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
 </header>
 
+<div class="findbar" id="findbar" hidden>
+  <input type="text" id="findInput" placeholder="Find in page" autocomplete="off" spellcheck="false">
+  <span class="findcount" id="findCount"></span>
+  <button class="icon" id="findPrev" title="Previous match (Shift+Enter)" aria-label="Previous match"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+  <button class="icon" id="findNext" title="Next match (Enter)" aria-label="Next match"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+  <button class="icon" id="findCloseBtn" title="Close (Esc)" aria-label="Close find bar"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+</div>
+
 <main class="screen" id="setup" hidden>
   <form class="panel" id="setupForm">
     <h1>Connect to your Docmost server</h1>

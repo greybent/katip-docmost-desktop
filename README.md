@@ -15,11 +15,13 @@ On first start, enter your server address and sign in.
 | Keys | Action |
 | --- | --- |
 | Ctrl+P | Find a page (Ctrl+Enter opens it in a new tab) |
+| Ctrl+F | Find in page (Enter / Shift+Enter for next / previous match) |
 | Ctrl+T / Ctrl+W | New tab / close tab |
 | Ctrl+Tab, Ctrl+1 to 9 | Switch tabs |
 | Alt+Left / Alt+Right | Back / forward |
 | Ctrl+Shift+C | Copy page link |
 | Ctrl+Shift+P | Print |
+| Ctrl+Shift+S | Save page as PDF |
 | Ctrl+, | Settings |
 
 Docmost's own shortcuts, such as Ctrl+K for search, are unchanged.
